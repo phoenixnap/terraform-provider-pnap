@@ -295,7 +295,7 @@ func resourcePublicNetworkUpdate(d *schema.ResourceData, m interface{}) error {
 				if err != nil {
 					return err
 				}
-				waitResultError := ipBlockWaitForUnassign(p, &client, d.Timeout(schema.TimeoutDelete))
+				waitResultError := ipBlockWaitForUnassign(p, &client, d.Timeout(schema.TimeoutUpdate))
 				if waitResultError != nil {
 					return waitResultError
 				}
@@ -314,7 +314,7 @@ func resourcePublicNetworkUpdate(d *schema.ResourceData, m interface{}) error {
 				if err != nil {
 					return err
 				}
-				waitResultError := ipBlockWaitForUnassign(t, &client, d.Timeout(schema.TimeoutDelete))
+				waitResultError := ipBlockWaitForUnassign(t, &client, d.Timeout(schema.TimeoutUpdate))
 				if waitResultError != nil {
 					return waitResultError
 				}
