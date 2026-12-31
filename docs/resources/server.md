@@ -57,7 +57,7 @@ resource "pnap_server" "Test-Server-1" {
         }
     }
     #pricing_model = "ONE_MONTH_RESERVATION"
-    #allowed actions are: reboot, reset, powered-on, powered-off, shutdown
+    #allowed actions are: reboot, powered-on, powered-off, shutdown
     #action = "powered-on"
 }
 ```
