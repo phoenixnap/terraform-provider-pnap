@@ -1334,74 +1334,6 @@ func resourceServerUpdate(d *schema.ResourceData, m interface{}) error {
 			if waitResultError != nil {
 				return waitResultError
 			}
-		case "reset": //Deprecated
-			//reset
-			request := &bmcapiclient.ServerReset{}
-			temp := d.Get("ssh_keys").(*schema.Set).List()
-			keys := make([]string, len(temp))
-			for i, v := range temp {
-				keys[i] = fmt.Sprint(v)
-			}
-			request.SshKeys = keys
-			var installDefault = d.Get("install_default_ssh_keys").(bool)
-			request.InstallDefaultSshKeys = &installDefault
-
-			temp1 := d.Get("ssh_key_ids").(*schema.Set).List()
-			keyIds := make([]string, len(temp1))
-			for i, v := range temp1 {
-				keyIds[i] = fmt.Sprint(v)
-			}
-			request.SshKeyIds = keyIds
-
-			dtoOsConfiguration := bmcapiclient.OsConfigurationMap{}
-			isWindows := strings.Contains(d.Get("os").(string), "windows")
-			isEsxi := strings.Contains(d.Get("os").(string), "esxi")
-
-			if isWindows {
-				//log.Printf("Waiting for server windows to be reseted...")
-				dtoWindows := bmcapiclient.OsConfigurationWindows{}
-				temp2 := d.Get("rdp_allowed_ips").(*schema.Set).List()
-				allowedIps := make([]string, len(temp2))
-				for i, v := range temp2 {
-					allowedIps[i] = fmt.Sprint(v)
-				}
-
-				dtoWindows.RdpAllowedIps = allowedIps
-				dtoOsConfiguration.Windows = &dtoWindows
-				dtoOsConfiguration.Esxi = nil
-				request.OsConfiguration = &dtoOsConfiguration
-			}
-
-			if isEsxi {
-				//log.Printf("Waiting for server esxi to be reseted...")
-				dtoEsxi := bmcapiclient.OsConfigurationMapEsxi{}
-				temp3 := d.Get("management_access_allowed_ips").(*schema.Set).List()
-				managementAccessAllowedIps := make([]string, len(temp3))
-				for i, v := range temp3 {
-					managementAccessAllowedIps[i] = fmt.Sprint(v)
-				}
-				dtoEsxi.ManagementAccessAllowedIps = managementAccessAllowedIps
-				dtoOsConfiguration.Esxi = &dtoEsxi
-				dtoOsConfiguration.Windows = nil
-				request.OsConfiguration = &dtoOsConfiguration
-
-			}
-			requestCommand := server.NewResetServerCommand(client, d.Id(), *request)
-			resp, err := requestCommand.Execute()
-			if err != nil {
-				return err
-			}
-			d.Set("password", resp.Password)
-
-			if resp.OsConfiguration != nil && resp.OsConfiguration.Esxi != nil {
-				d.Set("root_password", resp.OsConfiguration.Esxi.RootPassword)
-				d.Set("management_ui_url", resp.OsConfiguration.Esxi.ManagementUiUrl)
-			}
-
-			waitResultError := resourceWaitForCreate(d.Id(), &client)
-			if waitResultError != nil {
-				return waitResultError
-			}
 
 		case "shutdown":
 
@@ -1416,6 +1348,9 @@ func resourceServerUpdate(d *schema.ResourceData, m interface{}) error {
 			if waitResultError != nil {
 				return waitResultError
 			}
+
+		case "reset":
+			return fmt.Errorf("the reset action is no longer supported by the BMC API")
 
 		case "default":
 			return fmt.Errorf("unsupported action")
